@@ -1,55 +1,106 @@
-# StatusbarCalendar 状态栏日历
+<div align="center">
 
-macOS 菜单栏日历：菜单栏实时显示「日期 + 农历/节日」，点击弹出月历面板，支持法定节假日休/班标记与系统日历事件。
+# 📅 StatusbarCalendar
 
-v2.0 为 SwiftUI 重写版（原 v1 为 Objective-C/AppKit 实现）。
+**macOS 菜单栏日历 · 农历 · 法定节假日 · 系统日历事件**
 
-## 功能
+[![Platform](https://img.shields.io/badge/platform-macOS%2014%2B-blue)](https://www.apple.com/macos/)
+[![Swift](https://img.shields.io/badge/Swift-5-orange.svg)](https://swift.org)
+[![SwiftUI](https://img.shields.io/badge/UI-SwiftUI%20%2B%20AppKit-ff69b4)](https://developer.apple.com/xcode/swiftui/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/RockyAo/StatusbarCalender/pulls)
 
-- 菜单栏文字自由组合：年份 / 月日 / 星期 / 农历 / 时间独立开关，时间支持 12/24 小时制（显示时间时每秒刷新）
-- 月历面板：公历 + 农历副标签（初一显示月份名）、农历/公历/周末节日、左右滑动或箭头翻月
-- 法定节假日：放假日期绿色「休」角标、调休补班日橙色「班」角标
-- 系统日历事件（可选）：网格事件圆点 + 当日事件列表，基于 EventKit
-- 当日详情：农历干支全称、节日、距春节天数
-- 设置：周一起始、登录自启（SMAppService）、各显示项开关
+[![Release](https://img.shields.io/github/v/release/RockyAo/StatusbarCalender?include_prereleases&label=release)](https://github.com/RockyAo/StatusbarCalender/releases)
+[![Downloads](https://img.shields.io/github/downloads/RockyAo/StatusbarCalender/total?color=blue)](https://github.com/RockyAo/StatusbarCalender/releases)
+[![Stars](https://img.shields.io/github/stars/RockyAo/StatusbarCalender?style=social)](https://github.com/RockyAo/StatusbarCalender/stargazers)
 
-## 构建与运行
+零第三方依赖 · 农历由系统 `Calendar.chinese` 计算 · 节假日数据远程自动更新
+
+</div>
+
+---
+
+## ✨ 功能
+
+- 📆 **菜单栏实时日历**——年份 / 月日 / 星期 / 农历 / 时间自由组合，时间支持 12/24 小时制（显示时间时每秒刷新）
+- 🌙 **完整农历**——农历日期、干支年、生肖、农历/公历节日（春节、端午、母亲节…）
+- 🏖 **法定节假日**——放假绿色「休」、调休补班橙色「班」角标；数据远程更新，**改数据无需发版**
+- 📆 **系统日历事件**（可选）——EventKit 读取，网格事件圆点 + 当日事件列表
+- 🌗 **深浅色自适应**——全部强调色跟随系统外观
+- 🚀 **开机自启**、周一/周日起始、左右滑动翻月
+
+## 📦 安装
+
+### Homebrew（推荐）
 
 ```bash
-open StatusbarCalendar.xcodeproj   # Xcode 16+ / macOS 14+
-# 或
-xcodebuild -project StatusbarCalendar.xcodeproj -scheme StatusbarCalendar build
+brew tap rockyao/sbc https://github.com/RockyAo/StatusbarCalender
+brew install --cask statusbar-calendar
 ```
 
-无第三方依赖；农历由系统 `Calendar(identifier: .chinese)` 计算，节假日数据内置。
+> 首个 Release 发布后即可用（cask 的 sha256 由发布流水线自动回填）。
 
-## 目录结构
+### 直接下载
+
+到 [Releases](https://github.com/RockyAo/StatusbarCalender/releases) 下载 zip，解压拖入「应用程序」。
+
+### 源码编译
+
+```bash
+git clone https://github.com/RockyAo/StatusbarCalender.git
+open StatusbarCalender/StatusbarCalendar.xcodeproj   # Xcode 16+ / macOS 14+
+```
+
+## 🖥️ 菜单栏显示配置
+
+设置里的开关自由组合，实时预览：
+
+```
+☑ 年份    ☑ 月日    ☐ 星期    ☑ 农历    ☑ 时间（24h）
+          ↓
+📅 2026年11月9日 冬月初一 14:30
+```
+
+## 📡 节假日数据远程更新
+
+数据即本仓库的 [`holidays.json`](StatusbarCalendar/Resources/holidays.json)，更新放假安排只需 `git push`，已安装的 app 在 24 小时内自动拉取（也可在设置中手动「检查更新」）。
+
+```
+国务院发布次年安排 → 改 holidays.json → git push
+  → CDN 镜像（fastly.jsdelivr → cdn.jsdelivr → raw.githubusercontent 多源回退）
+  → app 自动拉取 ✅                     ↘ 支持自定义数据源（Gitee 镜像 / 自有 OSS）
+```
+
+- 数据格式：`{ "2026": { "holidays": ["MM-DD"], "workdays": ["MM-DD"] } }`
+- 全部数据源不可达时静默使用内置数据，离线无感
+- 自建数据服务见 [deploy/](deploy/README.md)（Docker 一键部署：定时拉取 + Caddy 自动 HTTPS）
+
+## 🏗️ 架构
 
 ```
 StatusbarCalendar/
-├── StatusbarCalendarApp.swift    # 入口：MenuBarExtra + Settings
-├── AppState.swift                # 全局状态与设置（UserDefaults 持久化）
-├── Models/DayInfo.swift          # 日期格子模型
+├── StatusbarCalendarApp.swift   # SwiftUI App 入口
+├── AppDelegate.swift            # NSStatusItem + NSPopover 宿主
+├── AppState.swift               # 全局状态与设置（UserDefaults 持久化）
+├── Models/DayInfo.swift         # 日期格子模型
 ├── Services/
-│   ├── LunarCalendar.swift       # 农历/干支/生肖/节日规则
-│   ├── HolidayDatabase.swift     # 法定节假日数据加载
-│   ├── CalendarManager.swift     # 月份网格构建
-│   └── EventStoreManager.swift   # EventKit 日历事件
-├── Views/                        # 面板、网格、格子、事件列表、设置
-└── Resources/holidays.json       # 节假日数据（可自行更新）
+│   ├── LunarCalendar.swift      # 农历/干支/生肖/节日（系统 Calendar.chinese）
+│   ├── HolidayDatabase.swift    # 节假日：内置兜底 + 远程覆盖 + 多源回退
+│   ├── CalendarManager.swift    # 月份网格构建
+│   └── EventStoreManager.swift  # EventKit 日历事件
+├── Views/                       # 面板 / 网格 / 格子 / 事件列表 / 设置
+└── Resources/holidays.json      # 节假日数据（远程可更新）
 ```
 
-## 更新节假日数据
+## 🛠️ 开发
 
-每年 11 月前后国务院办公厅发布次年安排后，编辑 `StatusbarCalendar/Resources/holidays.json` 并 `git push` 即可——**无需发版**，已安装的 app 会在 24 小时内自动拉取（也可在设置中手动"检查更新"）。
+```bash
+xcodebuild -project StatusbarCalender/StatusbarCalendar.xcodeproj \
+  -scheme StatusbarCalendar -configuration Release build
+```
 
-- `holidays`：放假日期（含调休连休的每一天），格式 `MM-DD`
-- `workdays`：周末补班日
+发布：推送 `v*` tag 触发 [Release 流水线](.github/workflows/release.yml)——自动构建、签名（配置 Developer ID 密钥后含公证 + staple）、发布 Release、回填 Homebrew cask。
 
-**数据源回退**：app 依次尝试 fastly.jsdelivr.net → cdn.jsdelivr.net → raw.githubusercontent.com（均为本仓库文件的 CDN 镜像）。若全部不可达（如无网络），静默使用内置数据。也可以在设置中填写自定义数据源 URL（例如 Gitee 镜像 `https://gitee.com/<user>/<repo>/raw/main/StatusbarCalendar/Resources/holidays.json` 或自有 OSS），填写后优先使用。
+## 📄 License
 
-> 内置 2025 全年、2026 全年（2026 年劳动节/国庆的调休补班日以官方通知为准，确认后补充到 `workdays` 即可）。
-
-## 设计说明
-
-界面风格参考同类菜单栏日历并做了调整：今日使用圆角胶囊高亮（非圆圈）、休/班使用文字角标（非纯颜色）、悬停高亮反馈、靛蓝强调色。
+[MIT](LICENSE) © RockyAo
