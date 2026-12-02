@@ -82,6 +82,7 @@ jobs:
               --title "StatusbarCalendar $VERSION" \
               --notes "See the [README](https://github.com/${{ github.repository }}#readme) (English / 简体中文). Holiday data is bundled as of the build date and updates automatically after install."
           gh release upload "$GITHUB_REF_NAME" "StatusbarCalendar-$VERSION.zip" --clobber
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
 
       - name: Update Homebrew cask (version + sha256)
         run: |
