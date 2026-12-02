@@ -1,6 +1,6 @@
 cask "statusbar-calendar" do
   version "1.0.0"
-  sha256 "47a1ca054565209681baa7f040c9ac3229df6d8f20cdb4f8903f8cf0553e4426"
+  sha256 "29141f441397f7a764e10dffa96f6287bddbba770023f6bd1f0c7716109a74b9"
 
   url "https://github.com/RockyAo/StatusbarCalender/releases/download/v#{version}/StatusbarCalendar-#{version}.zip"
   name "StatusbarCalendar"
