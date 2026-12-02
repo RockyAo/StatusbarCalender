@@ -20,6 +20,10 @@ Zero third-party dependencies · Lunar calendar computed natively via `Calendar.
 
 </div>
 
+<p align="center">
+  <img src="docs/screenshot.png" width="360" alt="StatusbarCalendar popover showing the lunar calendar with statutory holiday badges" />
+</p>
+
 ---
 
 ## ✨ Features

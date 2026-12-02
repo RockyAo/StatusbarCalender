@@ -20,6 +20,10 @@
 
 </div>
 
+<p align="center">
+  <img src="docs/screenshot.png" width="360" alt="StatusbarCalendar 弹窗：月历 + 农历 + 节假日标记" />
+</p>
+
 ---
 
 ## ✨ 功能
