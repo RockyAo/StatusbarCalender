@@ -1,5 +1,5 @@
 cask "statusbar-calendar" do
-  version "2.1.0"
+  version "1.0.0"
   sha256 "PLACEHOLDER_UPDATED_BY_RELEASE_WORKFLOW"
 
   url "https://github.com/RockyAo/StatusbarCalender/releases/download/v#{version}/StatusbarCalendar-#{version}.zip"

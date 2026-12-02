@@ -53,6 +53,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // 加入 GUI 会话，确保状态项立即渲染
         NSApp.activate(ignoringOtherApps: true)
+
+        // 调试/截图辅助：带 --show-panel 启动时自动弹出面板
+        if CommandLine.arguments.contains("--show-panel"), let button = statusItem?.button {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                guard let self else { return }
+                print("[SBC] show-panel triggered")
+                self.popover.behavior = .applicationDefined   // 不因失焦自动关闭，便于截图
+                self.popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            }
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-14
+    runs-on: macos-latest
     env:
       VERSION: ${{ github.ref_name }}
       # 配置 Developer ID 后自动切换为正式签名 + 公证；未配置时使用 ad-hoc 兜底

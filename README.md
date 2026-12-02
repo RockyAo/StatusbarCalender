@@ -2,7 +2,9 @@
 
 # 📅 StatusbarCalendar
 
-**macOS 菜单栏日历 · 农历 · 法定节假日 · 系统日历事件**
+**A macOS menu-bar calendar with Chinese lunar calendar, statutory holidays & EventKit events**
+
+English | [简体中文](README.zh-CN.md)
 
 [![Platform](https://img.shields.io/badge/platform-macOS%2014%2B-blue)](https://www.apple.com/macos/)
 [![Swift](https://img.shields.io/badge/Swift-5-orange.svg)](https://swift.org)
@@ -14,92 +16,94 @@
 [![Downloads](https://img.shields.io/github/downloads/RockyAo/StatusbarCalender/total?color=blue)](https://github.com/RockyAo/StatusbarCalender/releases)
 [![Stars](https://img.shields.io/github/stars/RockyAo/StatusbarCalender?style=social)](https://github.com/RockyAo/StatusbarCalender/stargazers)
 
-零第三方依赖 · 农历由系统 `Calendar.chinese` 计算 · 节假日数据远程自动更新
+Zero third-party dependencies · Lunar calendar computed natively via `Calendar.chinese` · Holiday data updates over the air
 
 </div>
 
+<p align="center">
+  <img src="docs/screenshot.png" width="420" alt="StatusbarCalendar popover showing the lunar calendar with statutory holiday badges" />
+</p>
+
 ---
 
-## ✨ 功能
+## ✨ Features
 
-- 📆 **菜单栏实时日历**——年份 / 月日 / 星期 / 农历 / 时间自由组合，时间支持 12/24 小时制（显示时间时每秒刷新）
-- 🌙 **完整农历**——农历日期、干支年、生肖、农历/公历节日（春节、端午、母亲节…）
-- 🏖 **法定节假日**——放假绿色「休」、调休补班橙色「班」角标；数据远程更新，**改数据无需发版**
-- 📆 **系统日历事件**（可选）——EventKit 读取，网格事件圆点 + 当日事件列表
-- 🌗 **深浅色自适应**——全部强调色跟随系统外观
-- 🚀 **开机自启**、周一/周日起始、左右滑动翻月
+- 📆 **Live menu-bar text** — freely combine year / date / weekday / lunar date / clock (12- or 24-hour; refreshes every second when the clock is shown)
+- 🌙 **Full Chinese lunar calendar** — lunar dates, sexagenary year & zodiac, lunar/solar festivals (Spring Festival, Dragon Boat, Mother's Day…)
+- 🏖 **Statutory holidays** — green "休" (day off) / orange "班" (make-up workday) badges; data updates over the air — **no app release needed**
+- 📆 **System calendar events** (optional) — via EventKit, with grid dots and a day agenda
+- 🌗 **Dark & light modes** — all accent colors adapt to the system appearance
+- 🚀 **Launch at login**, week starts Mon/Sun, swipe to change month
 
-## 📦 安装
+## 📦 Install
 
-### Homebrew（推荐）
+### Homebrew (recommended)
 
 ```bash
 brew tap rockyao/sbc https://github.com/RockyAo/StatusbarCalender
 brew install --cask statusbar-calendar
 ```
 
-> 首个 Release 发布后即可用（cask 的 sha256 由发布流水线自动回填）。
+### Download
 
-### 直接下载
+Grab a zip from [Releases](https://github.com/RockyAo/StatusbarCalender/releases), unzip and drop it into `/Applications`.
 
-到 [Releases](https://github.com/RockyAo/StatusbarCalender/releases) 下载 zip，解压拖入「应用程序」。
-
-### 源码编译
+### Build from source
 
 ```bash
 git clone https://github.com/RockyAo/StatusbarCalender.git
 open StatusbarCalender/StatusbarCalendar.xcodeproj   # Xcode 16+ / macOS 14+
 ```
 
-## 🖥️ 菜单栏显示配置
+## 🖥️ Menu-bar format
 
-设置里的开关自由组合，实时预览：
+Toggle each part independently in Settings, with a live preview:
 
 ```
-☑ 年份    ☑ 月日    ☐ 星期    ☑ 农历    ☑ 时间（24h）
+☑ Year    ☑ Date    ☐ Weekday    ☑ Lunar    ☑ Clock (24h)
           ↓
-📅 2026年11月9日 冬月初一 14:30
+📅 2026年11月5日 周四 九月廿七 16:09
 ```
 
-## 📡 节假日数据远程更新
+## 📡 Over-the-air holiday data
 
-数据即本仓库的 [`holidays.json`](StatusbarCalendar/Resources/holidays.json)，更新放假安排只需 `git push`，已安装的 app 在 24 小时内自动拉取（也可在设置中手动「检查更新」）。
+The data is just [`holidays.json`](StatusbarCalendar/Resources/holidays.json) in this repo. When the State Council publishes next year's schedule, edit the file and `git push` — installed apps pick it up within 24 hours (or instantly via "Check for updates" in Settings).
 
 ```
-国务院发布次年安排 → 改 holidays.json → git push
-  → CDN 镜像（fastly.jsdelivr → cdn.jsdelivr → raw.githubusercontent 多源回退）
-  → app 自动拉取 ✅                     ↘ 支持自定义数据源（Gitee 镜像 / 自有 OSS）
+New schedule announced → edit holidays.json → git push
+  → CDN mirrors (fastly.jsdelivr → cdn.jsdelivr → raw.githubusercontent, with fallback)
+  → apps auto-fetch ✅                     ↘ custom source supported (Gitee mirror / your own OSS)
 ```
 
-- 数据格式：`{ "2026": { "holidays": ["MM-DD"], "workdays": ["MM-DD"] } }`
-- 全部数据源不可达时静默使用内置数据，离线无感
-- 自建数据服务见 [deploy/](deploy/README.md)（Docker 一键部署：定时拉取 + Caddy 自动 HTTPS）
+- Format: `{ "2026": { "holidays": ["MM-DD"], "workdays": ["MM-DD"] } }`
+- Falls back silently to the bundled data when offline
+- Self-host the data service with [deploy/](deploy/README.md) (one-command Docker: scheduled pull + Caddy auto-HTTPS)
 
-## 🏗️ 架构
+## 🏗️ Architecture
 
 ```
 StatusbarCalendar/
-├── StatusbarCalendarApp.swift   # SwiftUI App 入口
-├── AppDelegate.swift            # NSStatusItem + NSPopover 宿主
-├── AppState.swift               # 全局状态与设置（UserDefaults 持久化）
-├── Models/DayInfo.swift         # 日期格子模型
+├── StatusbarCalendarApp.swift   # SwiftUI app entry
+├── AppDelegate.swift            # NSStatusItem + NSPopover host
+├── AppState.swift               # Global state & settings (UserDefaults-backed)
+├── Models/DayInfo.swift         # Day-cell model
 ├── Services/
-│   ├── LunarCalendar.swift      # 农历/干支/生肖/节日（系统 Calendar.chinese）
-│   ├── HolidayDatabase.swift    # 节假日：内置兜底 + 远程覆盖 + 多源回退
-│   ├── CalendarManager.swift    # 月份网格构建
-│   └── EventStoreManager.swift  # EventKit 日历事件
-├── Views/                       # 面板 / 网格 / 格子 / 事件列表 / 设置
-└── Resources/holidays.json      # 节假日数据（远程可更新）
+│   ├── LunarCalendar.swift      # Lunar / sexagenary / zodiac / festivals
+│   ├── HolidayDatabase.swift    # Holidays: bundled fallback + remote override
+│   ├── CalendarManager.swift    # Month-grid builder
+│   └── EventStoreManager.swift  # EventKit integration
+├── Views/                       # Panel / grid / cells / agenda / settings
+└── Resources/holidays.json      # Holiday data (OTA-updatable)
 ```
 
-## 🛠️ 开发
+## 🛠️ Development
 
 ```bash
-xcodebuild -project StatusbarCalender/StatusbarCalendar.xcodeproj \
+xcodebuild -project StatusbarCalendar/StatusbarCalendar.xcodeproj \
   -scheme StatusbarCalendar -configuration Release build
 ```
 
-发布：推送 `v*` tag 触发 [Release 流水线](.github/workflows/release.yml)——自动构建、签名（配置 Developer ID 密钥后含公证 + staple）、发布 Release、回填 Homebrew cask。
+Releasing: push a `v*` tag to trigger the [release workflow](.github/workflows/release.yml) — build, codesign (Developer ID + notarization when secrets are configured; ad-hoc fallback otherwise), GitHub Release, and the Homebrew cask sha is bumped automatically.
 
 ## 📄 License
 
